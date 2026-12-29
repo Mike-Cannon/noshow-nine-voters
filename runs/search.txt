@@ -1,0 +1,24 @@
+n=8 classes 1924233 symmetric 23633 condorcet 1181851 sources 578819 distinct margin tables 229463449 [5.6s]
+arc consistency (all margin rules): rounds 10 empty 0; domain sizes 1..5: 1357256 487347 73355 6094 181 [9.4s]
+clauses: pairs 8756584 (self 0) [14.9s]
+CaDiCaL 2.1.2
+s SATISFIABLE
+build/found_n8.txt 1924233 classes; winners [ 694877  127528   23133      65 1078630]
+first reached with 1 ballots: 120
+first reached with 2 ballots: 4230
+first reached with 3 ballots: 62944
+first reached with 4 ballots: 537264
+first reached with 5 ballots: 3144864
+first reached with 6 ballots: 14050754
+first reached with 7 ballots: 51308904
+first reached with 8 ballots: 160354368
+rows 1924233 | margin tables 229463449 | with Condorcet winner 141126180 | joins checked 8293089720
+missing 0 | Condorcet violations 0 | participation violations 0
+PASS
+7c7aabed40f6fcb35324cafc23e32cd78812f041f57e477fd28ef8b50a6a1d87  build/found_n8.txt
+identical to the archived rule
+exit 0
+n=9 classes 5616122 symmetric 24133 condorcet 4154833 sources 1924233 distinct margin tables 672450097 [19.0s]
+arc consistency (all margin rules): rounds 1 empty 867787; domain sizes 1..5: 3863485 604704 194890 58500 26756 [27.7s]
+RESULT: NO margin-based rule exists (propagation alone).
+exit 0

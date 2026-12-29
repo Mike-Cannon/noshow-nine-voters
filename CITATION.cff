@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite Mike Cannon's preprint when using this rule or code."
+title: "The no-show paradox with five alternatives needs nine voters (rule and verification code)"
+type: software
+version: "1.0.0"
+date-released: 2026-12-29
+authors:
+  - family-names: Cannon
+    given-names: Mike
+repository-code: "https://github.com/Mike-Cannon/noshow-nine-voters"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "The no-show paradox with five alternatives needs nine voters"
+  authors:
+    - family-names: Cannon
+      given-names: Mike
+  year: 2026

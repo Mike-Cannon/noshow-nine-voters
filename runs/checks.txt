@@ -1,0 +1,64 @@
+build/rule_n8.txt: OK
+== exhaustive check
+first reached with 1 ballots: 120
+first reached with 2 ballots: 4230
+first reached with 3 ballots: 62944
+first reached with 4 ballots: 537264
+first reached with 5 ballots: 3144864
+first reached with 6 ballots: 14050754
+first reached with 7 ballots: 51308904
+first reached with 8 ballots: 160354368
+rows 1924233 | margin tables 229463449 | with Condorcet winner 141126180 | joins checked 8293089720
+missing 0 | Condorcet violations 0 | participation violations 0
+PASS
+== second exhaustive checker (adapted from Sunil)
+n=8 sha256=76926f8e18499ccbe0d54aeb44c61bf762ea408848028de3d2b9fc84ff77a88d
+rows=1924233
+k=1 reachable=120 strict_CW=120 incoming_joins=0 missing=0 CW_violations=0 join_violations=0
+k=2 reachable=4231 strict_CW=1095 incoming_joins=14400 missing=0 CW_violations=0 join_violations=0
+k=3 reachable=63064 strict_CW=53480 incoming_joins=507720 missing=0 CW_violations=0 join_violations=0
+k=4 reachable=541495 strict_CW=221130 incoming_joins=7567680 missing=0 CW_violations=0 join_violations=0
+k=5 reachable=3207928 strict_CW=2630440 incoming_joins=64979400 missing=0 CW_violations=0 join_violations=0
+k=6 reachable=14592249 strict_CW=7258125 incoming_joins=384951360 missing=0 CW_violations=0 join_violations=0
+k=7 reachable=54516832 strict_CW=44174760 incoming_joins=1751069880 missing=0 CW_violations=0 join_violations=0
+k=8 reachable=174946617 strict_CW=96951420 incoming_joins=6542019840 missing=0 CW_violations=0 join_violations=0
+PASS state_levels=247872536 strict_CW=151290570 joins=8751110280
+== sabotage of the rule
+rejected as expected: bad_open: missing 0 | Condorcet violations 0 | participation violations 1080
+rejected as expected: bad_condorcet: missing 0 | Condorcet violations 120 | participation violations 600
+rejected as expected: bad_delete: missing 120 | Condorcet violations 0 | participation violations 1920
+rejected as expected: bad_parity: INVALID INPUT line 5001: mixed parity
+rejected as expected: bad_winner: INVALID INPUT line 5001: winner out of range
+== certificates
+28 profiles; Condorcet winners {6: 'a', 9: 'a', 14: 'e', 16: 'c', 18: 'c', 20: 'b', 27: 'd'}
+28 single-voter additions
+nine-voter certificate: CONTRADICTION confirmed
+optimistic deletions alone: no contradiction from these profiles
+pessimistic deletions alone: no contradiction from these profiles
+8*delta + 29*eps >= 1
+6*delta + 21*eps >= 1
+56 lotteries cover all 32768 labelled tournaments
+transitions 28697814 of which 7440174 have a strict Condorcet winner on either side
+largest prefix loss 24 / 60 | on those with a strict Condorcet winner 0 / 60
+Lemma 6 confirmed: loss at most 2/5, and none next to a strict Condorcet winner
+== sabotage of the certificates
+rejected as expected: cert9: nine-voter certificate: not settled by propagation
+rejected as expected: lottery5: CERTIFICATE FAILED: not the stated inequality
+rejected as expected: lottery6_prefix: CERTIFICATE FAILED: a listed prefix does not match its ballot
+rejected as expected: lottery6_extra: CERTIFICATE FAILED: expected 22 profiles of 8 voters
+rejected as expected: lottery6_sum: CERTIFICATE FAILED: not the stated inequality
+rejected as expected: lemma6_loss: LEMMA 6 CHECK FAILED: loss too large
+rejected as expected: lemma6_table: LEMMA 6 CHECK FAILED: two lotteries for one tournament
+== six candidates, four voters
+steps up to three voters 373766400 violations 0
+four-voter profiles 62467440 empty 0 with Condorcet winner 14524512 of which not acceptable 0
+six candidates: a rule exists for up to four voters
+rejected as expected: six4_control: SIX-CANDIDATE CHECK FAILED
+== sampled ballots
+electorates of 1-8 voters 120000 with Condorcet winner 85448 abstentions tested 525000 violations 0
+ALL CHECKS PASSED
+
+real	4m48.026s
+user	16m52.400s
+sys	0m18.646s
+exit 0

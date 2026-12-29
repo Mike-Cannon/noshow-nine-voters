@@ -1,0 +1,238 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{The no-show paradox with five alternatives\\ needs nine voters}
+\author{Mike Cannon}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A Condorcet extension elects the Condorcet winner whenever there is one. Participation requires that no voter gets a better outcome by abstaining. Let $n^*(m)$ be the least number of potential voters for which no single-winner Condorcet extension on $m$ alternatives satisfies participation. Brandt, Geist and Peters proved $n^*(4)=12$, and Sunil proved $7\le n^*(5)\le 9$. We give a rule for five alternatives and up to eight voters, found with a SAT solver and checked exhaustively. The existence of such a rule is also proved in Lean, using compiled evaluation for the exhaustive step. Hence $n^*(5)=9$. The same threshold holds for lottery-valued rules under strong stochastic-dominance participation, and for set-valued rules that satisfy both optimistic and pessimistic participation. We also give a quantitative form of the nine-voter impossibility. Applied to random five-element subsets, the rule also determines a constant left open by Eckersley for six alternatives and eight voters: under exact participation, the least possible probability of failing to elect a Condorcet winner is $1/6$. Finally, we show that $n^*(6)\ge5$.
+\end{abstract}
+
+\section{Introduction}
+
+Moulin \cite{moulin} proved that every Condorcet extension suffers from the no-show paradox once there are four alternatives and 25 potential voters: at some profile, a voter would do better by staying away. Brandt, Geist and Peters \cite{bgp} found the exact number for four alternatives, which is twelve. Their method was to encode the problem for a SAT solver. With five alternatives the number of possible ballots stopped them.
+
+Two recent preprints consider more alternatives. Sunil \cite{sunil} proved that nine voters suffice for the paradox with five alternatives and that six do not, and asked for the exact value. Eckersley \cite{eckersley} proved that eight voters suffice with six alternatives, and studied how far Condorcet consistency and participation must fail for lottery-valued rules. We settle the case of five alternatives. We searched arXiv, Zenodo, Hexagon, GitHub and Semantic Scholar through 29 December 2026, screened the titles of all 79 works that OpenAlex lists as citing \cite{bgp}, and found no earlier rule for seven or eight voters. We could not search Google Scholar. The search for earlier versions of the results in Sections~\ref{sec:lot} and~\ref{sec:six} was less extensive.
+
+\begin{theorem}\label{thm:main}
+For five alternatives there is a Condorcet extension that satisfies participation for every electorate of at most eight voters. It is anonymous and depends only on the majority margins.
+\end{theorem}
+
+With Sunil's upper bound this gives $n^*(5)=9$, both for all rules and for rules that depend only on the margins. Table~\ref{tab:thresholds} shows what is now known. An impossibility for $m$ alternatives extends to $m+1$ by Lemma~1 of \cite{bgp}, so $n^*$ never increases from $m=4$ on. It falls strictly from four to five alternatives and again from five to six.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+Alternatives & $n^*(m)$ & Source \\ \hline
+4 & 12 & \cite{bgp} \\
+5 & 9 & $\le 9$: \cite{sunil}; $\ge 9$: Theorem~\ref{thm:main} \\
+6 & 5 to 8 & $\le 8$: \cite{eckersley}; $\ge 5$: Proposition~\ref{prop:four} \\
+7 or more & 4 to 8 & $\le 8$: \cite{eckersley}; $\ge 4$: Proposition~\ref{prop:four}
+\end{tabular}
+\caption{Potential voters needed for the no-show paradox.}
+\label{tab:thresholds}
+\end{table}
+
+\section{Model}
+
+Let $A$ be a set of $m$ alternatives and let $N$ be a pool of $n$ potential voters. A profile $P$ assigns a strict ranking of $A$ to each voter in a nonempty set of participants. A voting rule $f$ assigns one alternative to each profile. The margin $M_P(x,y)$ is the number of participants who prefer $x$ to $y$ minus the number who prefer $y$ to $x$. A Condorcet winner $c$ has $M_P(c,y)>0$ for every $y\ne c$. The rule is a Condorcet extension if it elects the Condorcet winner whenever there is one. It satisfies participation if, whenever a voter with ranking $r$ joins a profile $Q$ to give $P$, the alternative $f(P)$ is $f(Q)$ or is ranked above $f(Q)$ by $r$.
+
+A lottery-valued rule assigns a probability distribution $p_P$ on $A$ to each profile. Following \cite{eckersley}, we measure its two failures by
+\[
+\delta=\max_{P}\,\bigl(1-p_P(c_P)\bigr),\qquad
+\varepsilon=\max\Bigl(0,\;\max_{Q\to P,\;k}\,\bigl(p_Q(B_k)-p_P(B_k)\bigr)\Bigr).
+\]
+The first maximum is over profiles with a Condorcet winner $c_P$. The second is over additions of one voter, where $B_k$ is the set of the $k$ alternatives that voter ranks highest and $1\le k<m$. The condition $\varepsilon=0$ is strong SD-participation in the sense of \cite{bgp}. A lottery-valued Condorcet extension is a rule with $\delta=0$. A single-winner rule satisfies participation exactly when $\varepsilon=0$. We call a pair $(\delta,\varepsilon)$ attainable if some rule has failures at most $\delta$ and at most $\varepsilon$.
+
+\section{A rule for eight voters}
+
+\paragraph{The rule.} Number the alternatives $0,\ldots,4$. A permutation $\sigma$ acts on a margin table $M$ by
+\[
+(\sigma M)(\sigma(x),\sigma(y))=M(x,y).
+\]
+List the margins of the pairs $(0,1),(0,2),\ldots,(3,4)$ in lexicographic order as $M_0,\ldots,M_9$, and give the table the code $\sum_t (M_t+10)\,21^t$. In each orbit under relabelling, the canonical table is the one with the least code. The data file lists the $1{,}924{,}233$ canonical tables that arise from one to eight ballots, each with a winner $g(C)$. For a table $M$ with canonical form $C$, let $\sigma$ be the permutation with $\sigma M=C$ for which $(\sigma(0),\ldots,\sigma(4))$ is lexicographically least. The rule elects
+\[
+f(M)=\sigma^{-1}\bigl(g(C)\bigr).
+\]
+This is the form of rule Sunil used for six voters \cite[Section~4]{sunil}. A margin-based single-winner rule cannot commute with every relabelling, since the zero table is fixed by all of them. The choice of $\sigma$ settles such cases, and the order matters. For the margins $(8,0,-6,-8,-8,-8,-8,-8,-6,0)$, two permutations lead to $C=(8,8,6,0,8,0,-6,-8,-8,-8)$, where $g(C)=0$. The rule uses $(1,2,3,4,0)$ and elects alternative 4. The other, $(3,2,1,0,4)$, would elect alternative 3.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The rule depends only on margins, so the axioms can be checked on margin tables. If a table arises from $k$ ballots, it also arises from $k+2$, by adding a ranking and its reverse. It is therefore enough to visit each table once, at the least number of ballots that produces it. Starting from the empty table and adding ballots one at a time gives $229{,}463{,}449$ tables that arise from at most eight ballots. The zero table is included, since two opposite ballots produce it. The rule is defined on all of them and elects the Condorcet winner on each of the $141{,}126{,}180$ tables that have one. The tables that arise from at most seven ballots number $69{,}109{,}081$. For each of these and each of the 120 rankings, the program compares the winners before and after that ballot is added. None of the $8{,}293{,}089{,}720$ comparisons violates participation.
+\end{proof}
+
+\paragraph{How far the proof relies on computation.} The search program is not part of the proof: the listed rule and one correct check are enough. We made three exhaustive checks. The first program makes no use of symmetry when it enumerates tables and additions. The second is Sunil's published checker for the six-voter rule, which predates the rule given here. We changed it only by widening its integers to 64 bits and allowing eight voters. It treats each number of voters separately, and so counts $247{,}872{,}536$ pairs of a table and a size, and $8{,}751{,}110{,}280$ additions. Both report no violations. Five deliberately damaged copies of the rule are all rejected by the first checker.
+
+The third check is in Lean~4. There we proved that any table passing a certain test gives a Condorcet extension with participation that depends only on the margins, for eight named voters. The model is the one in Sunil's Lean proof of the upper bound. This argument is checked by the Lean kernel. The test itself visits about seven billion array entries, so it runs as compiled code through \texttt{native\_decide}, and the final theorem also trusts the Lean compiler and runtime. The theorem says that a rule exists. It does not state that this rule is the one given by the formula above, which is what the first two checks cover. We did not rerun Sunil's Lean proof, but we confirmed the contradiction in that certificate with our own program.
+
+\paragraph{The search.} We reimplemented the method of Sunil \cite[Section~4]{sunil}, which was applied there to six voters. Each canonical table starts with the set of alternatives that could win there: the Condorcet winner if there is one, and otherwise all five. An alternative is removed when some added ballot leaves no compatible winner on the other side. If a relabelling fixes the table, its set is also reduced to the largest subset that the relabelling preserves.
+
+These deductions are valid for every margin-based rule $f$. Relabelling turns a valid rule into a valid rule. For a canonical table $C$, let $X_C$ be the set of winners at $C$ of all 120 relabelled versions of $f$. A relabelling that fixes $C$ maps $X_C$ to itself, and participation for all the versions shows that no element of $X_C$ is ever removed. For eight voters the deductions leave one possible winner on $1{,}357{,}256$ of the canonical tables. The remaining choices, restricted to rules of the form above, give a satisfiability problem with $8{,}756{,}584$ two-literal participation clauses, in addition to the clauses that describe the sets. CaDiCaL~2.1.2 \cite{cadical} solves it in about six seconds. With nine voters the deductions remove every alternative at some table. This confirms independently that no margin-based rule exists for nine voters.
+
+\section{Lotteries and set-valued rules with five alternatives}\label{sec:lot}
+
+Sunil's proof uses 28 profiles on nine named voters. Weighting its steps gives a bound for lotteries, in the manner of Eckersley's Theorem~1.
+
+\begin{theorem}\label{thm:lottery}
+For at least nine potential voters and at least five alternatives, every lottery-valued rule satisfies
+\[
+8\delta+29\varepsilon\ge 1 .
+\]
+\end{theorem}
+
+\begin{proof}
+Take five alternatives and nine voters first. Appendix~\ref{app:cert} lists the 28 profiles, seven of which have a Condorcet winner, and 28 additions of one voter, each with a prefix $B$ of the joining ballot. For an addition $s\to b$ we have $p_s(B)-p_b(B)\le\varepsilon$. For a Condorcet winner $c$ at profile $i$ we have $1-p_i(c)\le\delta$. Add these inequalities, counting the addition $20\to 22$ and the Condorcet condition at profile 20 twice. The right side is $8\delta+29\varepsilon$. The left side is $8+\sum_{i,a}h_{ia}\,p_i(a)$ for integers $h_{ia}$. Since each $p_i$ is a probability distribution, this is at least $8+\sum_i\min_a h_{ia}$. The minima are given in the appendix and sum to $-7$.
+
+Further voters may abstain. For further alternatives, replace one of the five, $x$, by a block that starts with $x$ and has the same order in every ballot, as in \cite[Theorem~1]{eckersley}. Define a lottery on the five alternatives by giving $x$ the total probability of the block. Every prefix used contains all of the block or none of it, so its probability is unchanged. A Condorcet winner of the five-alternative profile is still one after the replacement, because $x$ is ranked first within the block by everyone. Its probability in the new lottery is at least its original probability, so the inequalities with $\delta$ still hold.
+\end{proof}
+
+\begin{corollary}
+With five alternatives, nine is also the least number of potential voters for which no lottery-valued Condorcet extension satisfies strong SD-participation.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:lottery} excludes $\delta=\varepsilon=0$ for nine voters. The rule of Theorem~\ref{thm:main}, read as a lottery-valued rule, has $\delta=\varepsilon=0$ for eight.
+\end{proof}
+
+This answers the probabilistic part of a question of Sunil \cite{sunil}, who asked for the five-alternative analogues of the thresholds in \cite{bgp} for set-valued and probabilistic rules.
+
+A set-valued rule $F$ assigns a nonempty set of alternatives to each profile. It is a Condorcet extension if $F(P)=\{c\}$ whenever $c$ is the Condorcet winner. Following \cite{bgp}, it satisfies optimistic participation if the joining voter's best alternative in $F(P)$ is at least as good for that voter as the best in $F(Q)$, and pessimistic participation if the same holds for the worst alternatives.
+
+\begin{corollary}\label{cor:set}
+With five alternatives, nine is the least number of potential voters for which no set-valued Condorcet extension satisfies both optimistic and pessimistic participation.
+\end{corollary}
+
+\begin{proof}
+For each profile $P$ in Appendix~\ref{app:cert}, keep a set $D(P)$ that contains $F(P)$, starting from the Condorcet winner or from all five alternatives. Suppose a voter joins $Q$ to give $P$. If the voter ranks $x\in D(Q)$ above everything in $D(P)$, then optimistic participation excludes $x$ from $F(Q)$. If the voter ranks $y\in D(P)$ below everything in $D(Q)$, then pessimistic participation excludes $y$ from $F(P)$. These are the two deletions in Sunil's proof, and there they empty the set of profile~12. Conversely, the rule of Theorem~\ref{thm:main}, read as a set-valued rule with one winner, satisfies both conditions for eight voters.
+\end{proof}
+
+The argument is the one behind Theorem~8 of \cite{bgp}, where the corresponding threshold for four alternatives is twelve. For the two conditions taken separately, the rule of Theorem~\ref{thm:main} shows that each threshold for five alternatives is at least nine. Theorems~6 and~7 of \cite{bgp} hold for four or more alternatives and show that it is at most 17 for optimistic and at most 14 for pessimistic participation. On these 28 profiles, neither kind of deletion alone gives a contradiction.
+
+For four alternatives the thresholds for single-winner and lottery-valued rules also agree: both are twelve \cite{bgp}. We do not claim that $8\delta+29\varepsilon\ge1$ is the best bound of its kind.
+
+\section{Six alternatives}\label{sec:six}
+
+\begin{proposition}\label{prop:subset}
+Let $m\ge 5$. For at most eight voters and $m$ alternatives there is a lottery-valued rule with $\varepsilon=0$ and $\delta\le 1-5/m$.
+\end{proposition}
+
+\begin{proof}
+For each five-element subset $S$ of $A$, fix a numbering of $S$ and apply the rule of Theorem~\ref{thm:main} to the ballots restricted to $S$. Choose $S$ uniformly at random. For each $S$, an added voter gets an outcome at least as good as before, so the probability of every prefix of that voter's ranking does not fall. This is preserved by averaging. A Condorcet winner of the full profile wins on every $S$ that contains it, and a random $S$ contains it with probability $5/m$.
+\end{proof}
+
+The construction is Eckersley's, who used the four-alternative rule of \cite{bgp} and obtained $\delta\le 1/3$ for six alternatives and at most eleven voters.
+
+\begin{corollary}\label{cor:sixth}
+For six alternatives and eight potential voters, the least $\delta$ among rules with $\varepsilon=0$ is $1/6$.
+\end{corollary}
+
+\begin{proof}
+Eckersley's Theorem~1 states that $6\delta+21\varepsilon\ge 1$ for at least eight voters and at least six alternatives, so $\varepsilon=0$ forces $\delta\ge 1/6$. Proposition~\ref{prop:subset} with $m=6$ attains it.
+\end{proof}
+
+Eckersley left this value between $1/6$ and $1/3$. We recomputed the certificate behind that theorem from its printed tables. The next statement also relies on Eckersley's Lemmas 5 and 6. For Lemma~5 we rely on the short written proof given there. We confirmed Lemma~6 by a separate computation over all $32{,}768$ labelled tournaments and all $14{,}348{,}907$ patterns of margin signs for an even number of voters. Each pattern is checked with a voter joining and with a voter leaving, which gives $28{,}697{,}814$ transitions.
+
+\begin{corollary}
+For six alternatives and at most eight potential voters, all nonnegative pairs with $12\delta+17\varepsilon\ge 2$ are attainable. In particular, for eight voters the least $\varepsilon$ among lottery-valued Condorcet extensions lies between $1/21$ and $2/17$.
+\end{corollary}
+
+\begin{proof}
+Lemma~5 of \cite{eckersley} combines a rule with $\varepsilon=0$ and $\delta\le\alpha$ with an auxiliary Condorcet extension whose $\varepsilon$ is at most $\beta$, and attains all pairs with $\delta+(1+\alpha/\beta)\varepsilon\ge\alpha$. The auxiliary rule must also cause no loss at any addition where either profile has a Condorcet winner. Lemma~6 there supplies such a rule with $\beta=2/5$. Proposition~\ref{prop:subset} allows $\alpha=1/6$ in place of $1/3$. Multiplying by 12 gives the claim. The lower bound is Eckersley's Theorem~1 with $\delta=0$.
+\end{proof}
+
+The previous upper bound was $2/11$ \cite[Theorem~7]{eckersley}. That result covers up to eleven voters, whereas ours stops at eight.
+
+The results so far concern lotteries. For single-winner rules with six alternatives, we have the following lower bound.
+
+\begin{proposition}\label{prop:four}
+For every number of alternatives, some Condorcet extension satisfies participation for at most three voters. For six alternatives, some Condorcet extension does so for at most four voters. Hence $n^*(m)\ge4$ for all $m$, and $n^*(6)\ge5$.
+\end{proposition}
+
+\begin{proof}
+For at most three voters, elect the Condorcet winner if there is one, and otherwise the Borda winner, with ties broken by a fixed order of the alternatives. With one or two voters, a Condorcet winner is ranked first by everyone and is the only Borda winner, so the rule is Borda's rule there. Borda's rule with a fixed tie-break satisfies participation: a voter who joins adds more to the score of $x$ than to that of $y$ whenever that voter prefers $x$ to $y$. The only other case is a third voter who joins and creates a Condorcet winner $c$. Suppose that voter prefers the old winner $y$ to $c$. Since $c$ beats $y$, the other two voters both prefer $c$ to $y$. Then $c$ had a higher Borda score than $y$ before, a contradiction.
+
+Now let $P$ be a profile with four voters and six alternatives. Call an alternative acceptable at $P$ if every voter $i$ likes it at least as much as each possible winner without $i$. The possible winners are the Condorcet winner of the other three voters if there is one, and otherwise all their tied Borda winners. A Condorcet winner at $P$ beats each alternative by at least three votes to one. It is therefore still the Condorcet winner when any one voter leaves, and so it is acceptable. We elect it whenever there is one. At every other profile we elect some acceptable alternative, if one exists. Whether one exists does not depend on the names of the voters or the alternatives. We may therefore fix one ballot and take the other three in any order, which leaves $\binom{722}{3}=62{,}467{,}440$ profiles. A computation shows that each of them has an acceptable alternative.
+\end{proof}
+
+\section{Open questions}
+
+The exact value of $n^*(6)$ is not known to us. It is between five and eight. Eckersley asks whether seven voters already suffice. The number of margin tables makes the search used here impractical for six alternatives without a further reduction. We also do not know whether $n^*(m)$ keeps falling, or where it settles. For set-valued rules with five alternatives, we do not settle the thresholds for optimistic participation alone or for pessimistic participation alone. Finally, our rule is a table. A short description of some rule for eight voters, or a proof that explains why nine is the threshold, would say more than the table does.
+
+\section*{Data, code and use of AI}
+
+The package at \url{https://github.com/Mike-Cannon/noshow-nine-voters} contains the rule, the two exhaustive checkers, the search program, the certificate checks, the four-voter computation for Proposition~\ref{prop:four} and the Lean proof. One command runs everything except the search and Lean, in a few minutes with 6~GB of memory. The Lean proof has its own command and needs 21~GB. The unpacked rule file has SHA-256
+\begin{center}\footnotesize\texttt{7c7aabed40f6fcb35324cafc23e32cd78812f041f57e477fd28ef8b50a6a1d87}\end{center}
+We used g++~13.3.0, Python~3.12.3, numpy~2.5.5, CaDiCaL~2.1.2 and Lean~4.35.0.
+
+Generative AI was used throughout. Claude (Anthropic) wrote the search and checking programs and the Lean proof, ran the computations and drafted the text. A review by three AI models, from OpenAI, Google and Anthropic, suggested the lottery certificate of Theorem~\ref{thm:lottery}, Corollary~\ref{cor:set}, the application to Eckersley's problem and Proposition~\ref{prop:four}. The author set the direction of the work and takes responsibility for the paper. No person, including the author, has checked the proofs or the programs. Sunil's checker was written by OpenAI's Codex \cite{sunil}.
+
+\begin{thebibliography}{9}
+\bibitem{bgp} F. Brandt, C. Geist and D. Peters. Optimal bounds for the no-show paradox via SAT solving. \emph{Mathematical Social Sciences} 90:18--27, 2017. \href{https://doi.org/10.1016/j.mathsocsci.2016.09.003}{doi:10.1016/j.mathsocsci.2016.09.003}. arXiv:1602.08063.
+\bibitem{cadical} A. Biere, T. Faller, K. Fazekas, M. Fleury, N. Froleyks and F. Pollitt. CaDiCaL~2.0. In \emph{Computer Aided Verification}, pages 133--152, 2024. \href{https://doi.org/10.1007/978-3-031-65627-9_7}{doi:10.1007/978-3-031-65627-9\_7}.
+\bibitem{eckersley} H. Eckersley. The no-show paradox with eight voters. Preprint, 23 December 2026. \href{https://doi.org/10.5281/zenodo.25571469}{doi:10.5281/zenodo.25571469}.
+\bibitem{moulin} H. Moulin. Condorcet's principle implies the no show paradox. \emph{Journal of Economic Theory} 45(1):53--64, 1988. \href{https://doi.org/10.1016/0022-0531(88)90253-0}{doi:10.1016/0022-0531(88)90253-0}.
+\bibitem{sunil} J. Sunil. The no-show paradox with five alternatives: nine voters suffice, six do not. Preprint, version 1.2, 11 December 2026. \href{https://doi.org/10.5281/zenodo.25088400}{doi:10.5281/zenodo.25088400}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Certificate for Theorem~\ref{thm:lottery}}\label{app:cert}
+
+The profiles are those of Sunil \cite{sunil}. Rankings are written best first, a dash marks an abstaining voter, and the last column gives the Condorcet winner.
+
+\begin{center}\small
+\begin{tabular}{r|ccccccccc|c}
+ & $v_1$ & $v_2$ & $v_3$ & $v_4$ & $v_5$ & $v_6$ & $v_7$ & $v_8$ & $v_9$ & \\ \hline
+1 & -- & \texttt{bdcae} & -- & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+2 & -- & \texttt{bdcae} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & -- \\
+3 & -- & \texttt{ceadb} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{aecbd} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & -- \\
+4 & \texttt{abced} & -- & \texttt{abdec} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+5 & \texttt{abced} & -- & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+6 & \texttt{abced} & \texttt{bdace} & \texttt{abdec} & -- & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & a \\
+7 & \texttt{abced} & \texttt{bdace} & \texttt{abdec} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+8 & \texttt{abced} & \texttt{bdcae} & -- & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+9 & \texttt{abced} & \texttt{bdcae} & \texttt{badec} & -- & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & a \\
+10 & \texttt{abced} & \texttt{bdcae} & \texttt{badec} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+11 & \texttt{abced} & \texttt{bdcae} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+12 & \texttt{abced} & \texttt{bdcae} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & -- \\
+13 & \texttt{abced} & \texttt{eacdb} & -- & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+14 & \texttt{abced} & \texttt{eacdb} & \texttt{abdec} & \texttt{ceabd} & \texttt{abdce} & -- & \texttt{edcab} & \texttt{eabdc} & -- & e \\
+15 & \texttt{abced} & \texttt{eacdb} & \texttt{abdec} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+16 & \texttt{abced} & \texttt{eacdb} & \texttt{ceabd} & \texttt{ceabd} & -- & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & c \\
+17 & \texttt{abced} & \texttt{eacdb} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+18 & \texttt{aebcd} & \texttt{ceadb} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{aecbd} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & c \\
+19 & \texttt{dceba} & -- & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & -- \\
+20 & \texttt{dceba} & \texttt{bdcae} & -- & -- & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & b \\
+21 & \texttt{dceba} & \texttt{bdcae} & -- & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & -- & -- \\
+22 & \texttt{dceba} & \texttt{bdcae} & -- & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & -- \\
+23 & \texttt{dceba} & \texttt{bdcae} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & -- \\
+24 & \texttt{dceba} & \texttt{ceadb} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & -- & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & -- \\
+25 & \texttt{dceba} & \texttt{ceadb} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{aecbd} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & -- \\
+26 & \texttt{dceba} & \texttt{ceadb} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & -- & \texttt{dcbea} & -- \\
+27 & \texttt{dceba} & \texttt{ceadb} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{cdeab} & \texttt{dcbea} & d \\
+28 & \texttt{dceba} & \texttt{ceadb} & \texttt{ceabd} & \texttt{ceabd} & \texttt{abdce} & \texttt{bdcea} & \texttt{edcab} & \texttt{eabdc} & \texttt{dcbea} & -- \\
+\end{tabular}
+\end{center}
+
+Each addition below leads from profile $s$ to profile $b$ when voter $v$ joins, and uses the prefix $B$. The addition $20\to22$ is counted twice, as is the Condorcet condition at profile 20.
+
+\begin{center}\small
+\begin{tabular}{rrrl|rrrl|rrrl|rrrl}
+$s$ & $b$ & $v$ & $B$ & $s$ & $b$ & $v$ & $B$ & $s$ & $b$ & $v$ & $B$ & $s$ & $b$ & $v$ & $B$ \\ \hline
+1 & 8 & 1 & \texttt{abce} & 4 & 15 & 2 & \texttt{eac} & 11 & 12 & 9 & \texttt{dc} & 20 & 22 & 4 & \texttt{ceab} \\
+1 & 21 & 1 & \texttt{d} & 5 & 11 & 2 & \texttt{bdc} & 13 & 15 & 3 & \texttt{abd} & 21 & 22 & 9 & \texttt{d} \\
+2 & 12 & 1 & \texttt{ab} & 5 & 17 & 2 & \texttt{ea} & 13 & 17 & 3 & \texttt{ce} & 22 & 23 & 3 & \texttt{ceab} \\
+2 & 23 & 1 & \texttt{dce} & 6 & 7 & 4 & \texttt{cea} & 14 & 15 & 6 & \texttt{bdce} & 24 & 25 & 6 & \texttt{ae} \\
+3 & 18 & 1 & \texttt{aeb} & 8 & 10 & 3 & \texttt{b} & 16 & 17 & 5 & \texttt{abdc} & 24 & 28 & 6 & \texttt{bdc} \\
+3 & 25 & 1 & \texttt{dc} & 8 & 11 & 3 & \texttt{cea} & 19 & 23 & 2 & \texttt{bd} & 26 & 27 & 8 & \texttt{c} \\
+4 & 7 & 2 & \texttt{bd} & 9 & 10 & 4 & \texttt{cea} & 19 & 28 & 2 & \texttt{cea} & 26 & 28 & 8 & \texttt{eabd} \\
+\end{tabular}
+\end{center}
+
+To form $h_{ia}$, start from zero. For each addition, add one at profile $s$ and subtract one at profile $b$ for every alternative in $B$. Then subtract one for the Condorcet winner of each of the seven profiles that have one. Apply the doubled terms twice. The nonzero row minima are $+1$ at profiles 1, 2, 3, 4, 5, 13, 19, 24, 26; $-1$ at profiles 7, 10, 11, 12, 18, 22, 25, 27; $-2$ at profiles 15, 17, 23, 28. Their sum is $-7$.
+\end{document}

@@ -1,0 +1,16 @@
+name = "noshow8"
+defaultTargets = ["NoShow8Final"]
+
+[[lean_lib]]
+name = "Table8"
+precompileModules = true
+
+[[lean_lib]]
+name = "NoShow8"
+
+[[lean_exe]]
+name = "trial"
+root = "Main"
+
+[[lean_lib]]
+name = "NoShow8Final"

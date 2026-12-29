@@ -1,0 +1,8 @@
+build/
+.lake/
+__pycache__/
+*.pyc
+lean/even.txt
+lean/odd.txt
+lean/lake-manifest.json
+third_party/rule_n8.npz
