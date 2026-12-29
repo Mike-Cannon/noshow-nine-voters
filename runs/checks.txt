@@ -1,4 +1,8 @@
 build/rule_n8.txt: OK
+first reached with 1 ballots: 120
+rows 1 | margin tables 120 | with Condorcet winner 120 | joins checked 0
+missing 0 | Condorcet violations 0 | participation violations 0
+PASS
 == exhaustive check
 first reached with 1 ballots: 120
 first reached with 2 ballots: 4230
@@ -12,6 +16,7 @@ rows 1924233 | margin tables 229463449 | with Condorcet winner 141126180 | joins
 missing 0 | Condorcet violations 0 | participation violations 0
 PASS
 == second exhaustive checker (adapted from Sunil)
+Every key and winner agrees with the text rule
 n=8 sha256=76926f8e18499ccbe0d54aeb44c61bf762ea408848028de3d2b9fc84ff77a88d
 rows=1924233
 k=1 reachable=120 strict_CW=120 incoming_joins=0 missing=0 CW_violations=0 join_violations=0
@@ -23,6 +28,8 @@ k=6 reachable=14592249 strict_CW=7258125 incoming_joins=384951360 missing=0 CW_v
 k=7 reachable=54516832 strict_CW=44174760 incoming_joins=1751069880 missing=0 CW_violations=0 join_violations=0
 k=8 reachable=174946617 strict_CW=96951420 incoming_joins=6542019840 missing=0 CW_violations=0 join_violations=0
 PASS state_levels=247872536 strict_CW=151290570 joins=8751110280
+rejected as expected: invalid: INVALID INPUT line 1: margin out of range
+rejected as expected: invalid_size: usage: verify N rule.txt (1 <= N <= 8)
 == sabotage of the rule
 rejected as expected: bad_open: missing 0 | Condorcet violations 0 | participation violations 1080
 rejected as expected: bad_condorcet: missing 0 | Condorcet violations 120 | participation violations 600
@@ -43,7 +50,7 @@ largest prefix loss 24 / 60 | on those with a strict Condorcet winner 0 / 60
 Lemma 6 confirmed: loss at most 2/5, and none next to a strict Condorcet winner
 == sabotage of the certificates
 rejected as expected: cert9: nine-voter certificate: not settled by propagation
-rejected as expected: lottery5: CERTIFICATE FAILED: not the stated inequality
+rejected as expected: lottery5: CERTIFICATE FAILED: a listed prefix does not match its ballot
 rejected as expected: lottery6_prefix: CERTIFICATE FAILED: a listed prefix does not match its ballot
 rejected as expected: lottery6_extra: CERTIFICATE FAILED: expected 22 profiles of 8 voters
 rejected as expected: lottery6_sum: CERTIFICATE FAILED: not the stated inequality
@@ -57,8 +64,3 @@ rejected as expected: six4_control: SIX-CANDIDATE CHECK FAILED
 == sampled ballots
 electorates of 1-8 voters 120000 with Condorcet winner 85448 abstentions tested 525000 violations 0
 ALL CHECKS PASSED
-
-real	4m48.026s
-user	16m52.400s
-sys	0m18.646s
-exit 0

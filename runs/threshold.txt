@@ -1,0 +1,4 @@
+'Boundary.exact_threshold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ NoShow.table_ok._native.native_decide.ax_1_1]

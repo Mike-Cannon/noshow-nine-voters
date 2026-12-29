@@ -14,3 +14,4 @@ rm -rf .lake/build   # Table8.lean embeds even.txt and odd.txt; start clean so t
 lake build NoShow8Final
 if [ "$1" = damaged ]; then lake build trial; out=$(.lake/build/bin/trial damaged); echo "damaged table: $out"
   [ "$out" = "check false" ] || { echo "SABOTAGE TEST FAILED"; exit 1; }; fi
+lean ../third_party/NoShow9.lean

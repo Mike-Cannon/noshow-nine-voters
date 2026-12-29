@@ -1,0 +1,88 @@
+import NoShow8Final
+
+/- Use the same ranking type, majority test and participation predicate
+   for every pool size. No restriction to anonymous rules. -/
+namespace Boundary
+open NoShow (Alt Ranking pos)
+
+abbrev ProfileN (n : Nat) := Fin n → Option Ranking
+
+def count {n : Nat} (P : ProfileN n) :=
+  ((List.finRange n).filter fun v => (P v).isSome).length
+
+def votes {n : Nat} (P : ProfileN n) (a b : Alt) :=
+  ((List.finRange n).filter fun v => match P v with
+    | some r => decide (r.Prefers a b)
+    | none => false).length
+
+def CW {n : Nat} (P : ProfileN n) (a : Alt) : Prop :=
+  ∀ b : Alt, b ≠ a → 2 * votes P a b > count P
+
+def Consistent {n : Nat} (f : ProfileN n → Alt) : Prop :=
+  ∀ P c, CW P c → f P = c
+
+def Participates {n : Nat} (f : ProfileN n → Alt) : Prop :=
+  ∀ (P Q : ProfileN n) (k : Fin n) (r : Ranking),
+    (∃ v, P v ≠ none) → P k = none → Q k = some r → (∀ v, v ≠ k → Q v = P v) →
+    ¬ r.Prefers (f P) (f Q)
+
+def Feasible (n : Nat) : Prop :=
+  ∃ f : ProfileN n → Alt, Consistent f ∧ Participates f
+
+namespace Nine
+abbrev Voter := Fin 9
+abbrev Profile := ProfileN 9
+abbrev StrictCondorcetWinner := @CW 9
+instance (P : Profile) (c : Alt) : Decidable (StrictCondorcetWinner P c) := by
+  unfold StrictCondorcetWinner CW
+  infer_instance
+abbrev CondorcetConsistent := @Consistent 9
+abbrev Participation := @Participates 9
+
+-- Insert Sunil's certificate and proof from the bundled MIT-licensed source.
+-- INSERT_CERTIFICATE
+end Nine
+
+theorem endpoints : Feasible 8 ∧ ¬ Feasible 9 := by
+  constructor
+  · obtain ⟨f, hc, hp, _⟩ := NoShow.no_paradox_eight_voters
+    exact ⟨f, hc, hp⟩
+  · exact Nine.no_show_five_alternatives_nine_voters
+
+def pad {n : Nat} (P : ProfileN n) : ProfileN (n+1) :=
+  Fin.cases none P
+
+theorem down {n : Nat} (h : Feasible (n+1)) : Feasible n := by
+  obtain ⟨f,hc,hp⟩ := h
+  refine ⟨fun P => f (pad P), ?_, ?_⟩
+  · intro P a ha
+    apply hc
+    intro b hb
+    have h' := ha b hb
+    simpa [votes, count, pad, List.finRange_succ, List.filter_map, Function.comp_def] using h'
+  · intro P Q k r hne h0 h1 rest
+    obtain ⟨v,hv⟩ := hne
+    apply hp (pad P) (pad Q) k.succ r
+    · exact ⟨v.succ, by simpa [pad] using hv⟩
+    · simpa [pad] using h0
+    · simpa [pad] using h1
+    · intro i
+      refine Fin.cases ?_ ?_ i
+      · intro _; rfl
+      · intro j hj
+        have hne' : j ≠ k := fun he => hj (congrArg Fin.succ he)
+        simpa [pad] using rest j hne'
+
+theorem restrictPool {k n : Nat} (le : k ≤ n) (h : Feasible n) : Feasible k := by
+  induction le with
+  | refl => exact h
+  | step _ ih => exact ih (down h)
+
+theorem exact_threshold (n : Nat) : Feasible n ↔ n < 9 := by
+  constructor
+  · intro h
+    exact Nat.lt_of_not_ge (fun ge => endpoints.2 (restrictPool ge h))
+  · intro h
+    exact restrictPool (by omega : n ≤ 8) endpoints.1
+end Boundary
+#print axioms Boundary.exact_threshold

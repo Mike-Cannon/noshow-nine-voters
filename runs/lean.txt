@@ -1,24 +1,20 @@
 ../build/rule_n8.txt: OK
 info: noshow8: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/7] Built Table8 (347ms)
-✔ [3/7] Built Table8:c.o (445ms)
-✔ [4/7] Built Table8:shared (27ms)
-✔ [5/7] Built NoShow8 (11s)
-ℹ [6/7] Built NoShow8Final (83s)
+✔ [2/7] Built Table8 (528ms)
+✔ [3/7] Built Table8:c.o (470ms)
+✔ [4/7] Built Table8:shared (50ms)
+✔ [5/7] Built NoShow8 (14s)
+ℹ [6/7] Built NoShow8Final (104s)
 info: NoShow8Final.lean:14:0: 'NoShow.exists_rule_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: NoShow8Final.lean:15:0: 'NoShow.no_paradox_eight_voters' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
  NoShow.table_ok._native.native_decide.ax_1_1]
 Build completed successfully (7 jobs).
-✔ [5/7] Built Main (228ms)
-✔ [6/7] Built Main:c.o (87ms)
-✔ [7/7] Built trial:exe (144ms)
+✔ [5/7] Built Main (376ms)
+✔ [6/7] Built Main:c.o (225ms)
+✔ [7/7] Built trial:exe (877ms)
 Build completed successfully (7 jobs).
 damaged table: check false
-
-real	2m41.967s
-user	4m50.868s
-sys	0m2.620s
-exit 0
+'NoShow.no_show_five_alternatives_nine_voters' depends on axioms: [propext, Classical.choice, Quot.sound]

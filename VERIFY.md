@@ -1,10 +1,24 @@
-# Eight-voter rule for five candidates: data and checks
+# Reproducing the results
 
-`sh run_checks.sh` runs every check except the search and the Lean proof: a few minutes and 6 GB of memory. It needs g++ with OpenMP, Python 3 with numpy, and xz. It stops at the first failure, and prints `ALL CHECKS PASSED` as its last line only if everything passed. That includes damaged copies of the rule and of each certificate, which must be rejected with exactly the expected message.
+Use a freshly extracted directory, a 64-bit Linux system, a C++17 compiler with OpenMP, Python 3 with NumPy, xz, sha256sum and a POSIX shell. Use Lean 4.35.0 with Lake for the formal proofs. Allow about 12 GB of RAM for the independent check, 26 GB for Lean, and several GB of temporary storage. Use the scripts sequentially. Run `sha256sum -c MANIFEST.sha256` before building. The compilation scripts write local files, and the Lean script clears the local Lake build cache.
 
-`CADICAL=/path/to/cadical sh run_search.sh 8` finds a rule again and verifies it (about two minutes). CaDiCaL 2.1.2 with default options gives the identical file; another version may give a different valid rule. With 9 it reports that no margin-based rule exists.
+## Commands and expected results
 
-`sh run_lean.sh` builds the Lean proof (Lean 4.35.0, about 21 GB of memory, two to three minutes on 16 cores). `lean/NoShow8Final.lean` states the theorem: a Condorcet extension with participation exists for eight named voters, and it depends only on the majority margins. It does not state that this rule equals the formula below; the two exhaustive checkers cover that. The table check uses `native_decide`, so the theorem trusts the Lean compiler and runtime as well as the kernel; the printed axiom list shows this. `sh run_lean.sh damaged` also runs the check on a table with one winner changed, and fails unless that table is rejected.
+1. `sh run_checks.sh` verifies the table by two methods and runs the certificates, six-candidate enumerations, deliberate failures and ballot sample. Expect `ALL CHECKS PASSED`. The C++ verifier accepts a matching rule and size from 1 through 8. The Python CLI accepts 5 through 8 and includes all smaller sizes in each run.
+2. `sh run_independent.sh` builds the exact-size C++ checker, runs it on the rule and on two damaged copies that it must reject, and builds a second four-voter checker. It also checks the manuscript appendix, the 30-profile tree in Section 4, the example for Black's rule in Section 5 and a damaged Python rule. Expect `INDEPENDENT CHECKS PASSED`. Leave Python and C++ assertions enabled. The reported ValueError for the altered winner is intentional.
+3. `sh run_lean.sh damaged` builds the eight-voter proof, requires `damaged table: check false`, then checks Sunil's original nine-voter proof. Only the eight-voter result uses native evaluation. The source is from [Sunil's repository](https://github.com/jessesuniljs1-collab/noshow-five-alternatives/blob/main/lean/NoShow9.lean) with SHA-256 `d8ccf3b78b4cfa12973ce301d485d49948ff4121480b2ed8306186e852a1dcc0`. Upstream pins Lean 4.36.0. Both files passed with 4.35.0 here.
+4. `sh run_boundary.sh` after step 3 inserts the certificate and proof from Sunil's file into [the common model](lean/Threshold.lean.in). Inspect `build/Threshold.lean`. The command must exit successfully and print the axioms of `Boundary.exact_threshold`. These are propext, Classical.choice, Quot.sound and the native decision axiom for the eight-voter table.
+5. `sh run_controls.sh` after step 3 tests two targeted changes to a one-voter state. Expect two PASS lines.
+6. Optional PDF text comparison requires PyMuPDF. Run `python3 -B independent/compare_pdf.py` on the distributed PDF. It checks all certificate entries. The standalone TeX source builds with pdfLaTeX from the paper directory. Run it at least twice to resolve cross-references.
+
+## Optional discovery replay
+
+```sh
+CADICAL=/path/to/cadical sh run_search.sh 8
+sh run_search.sh 9
+```
+
+CaDiCaL 2.1.2 with default options reproduces the rule byte for byte. Other versions may yield another valid rule. At nine the search stops at propagation and reports impossibility for margin rules. The 28-profile proof establishes unrestricted impossibility.
 
 ## The rule
 
@@ -24,7 +38,7 @@ SHA-256: compressed `399c39b2e5673197db82ffb7e3786bb2df688888b061a3a32b58a4dc282
 | File | Purpose |
 |---|---|
 | `check/verify.cpp` | Exhaustive check without symmetry reduction; rejects malformed input |
-| `third_party/verify_rule.py` | Sunil's checker, adapted: 64-bit integers, up to 8 voters |
+| `third_party/verify_rule.py` | Sunil's checker, adapted: 64-bit integers, up to 8 voters and stronger validation |
 | `check/mutate.py`, `check/mutate_cert.py` | Damaged copies that must be rejected |
 | `check/ballots.py` | Sampled check on ballots, electorates of 1 to 8; fixed sample |
 | `check/cert9.py` | Sunil's nine-voter certificate, for single-winner and set-valued rules |
@@ -34,6 +48,14 @@ SHA-256: compressed `399c39b2e5673197db82ffb7e3786bb2df688888b061a3a32b58a4dc282
 | `lean/` | Lean proof; `NoShow8.lean` has the definitions and the proof, `Table8.lean` the check |
 | `search/` | Search program and conversion of the solver output |
 
-`data/sunil_labelled_9.tsv` and `third_party/verify_rule.py` come from [Sunil's repository](https://github.com/jessesuniljs1-collab/noshow-five-alternatives) (MIT), as do the model definitions in `lean/NoShow8.lean`. The three `eckersley_*.tsv` files transcribe Tables 1 and 2 and Appendix B of [Eckersley's paper](https://doi.org/10.5281/zenodo.25571469) (CC BY 4.0).
+`data/sunil_labelled_9.tsv` and `third_party/verify_rule.py` come from [Sunil's repository](https://github.com/jessesuniljs1-collab/noshow-five-alternatives) (MIT), as do the unchanged file `third_party/NoShow9.lean` and the model definitions in `lean/NoShow8.lean`. The three `eckersley_*.tsv` files transcribe Tables 1 and 2 and Appendix B of [Eckersley's paper](https://doi.org/10.5281/zenodo.25571469) (CC BY 4.0).
 
 Tested with g++ 13.3.0, Python 3.12.3, numpy 2.5.5, CaDiCaL 2.1.2 and Lean 4.35.0.
+
+## Independent materials
+
+- `independent/independent.cpp` checks exact-size states using supporter counts. `independent/four.cpp` subtracts votes from aggregate counts for the six-candidate result.
+- `data/sunil_additions.tsv` lists source, destination, voter, prefix length and prefix in one-based notation, transcribed from the paper's Appendix A. The weighted sum doubles the 20 to 22 addition and the Condorcet term at 20.
+- `independent/appendix.py` reads the TeX and cross-checks both five-alternative TSVs. `independent/negative.py` validates the rule ranges and performs the Python negative control.
+- `independent/forest.py` builds the 30-profile tree from the two five-alternative TSVs. It checks that the 37 conditions cannot all be met and that they can be after any one is dropped. It also checks the four-voter example for Black's rule.
+- The [review record](REVIEW.md) explains what the checks establish. The [execution record](runs/status.txt) lists the rerun jobs. The logs reflect verified program versions. The release also includes a PDF and source comparison made during final packaging.

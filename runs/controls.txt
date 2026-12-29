@@ -1,0 +1,6 @@
+✔ [5/7] Built Controls (206ms)
+✔ [6/7] Built Controls:c.o (74ms)
+✔ [7/7] Built controls:exe (148ms)
+Build completed successfully (7 jobs).
+PASS: missing one-ballot state rejected by startOK
+PASS: false unanimous winner rejected by stateOK

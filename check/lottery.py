@@ -19,24 +19,21 @@ def condorcet(p, A):
 def need(ok, why):
     if not ok: sys.exit('CERTIFICATE FAILED: ' + why)
 
+need(len(sys.argv) in (3,4) and sys.argv[1] in ('sunil','eckersley') and (len(sys.argv)==3 or sys.argv[3]=='-v'), 'expected sunil or eckersley, profile file and optional -v')
 which = sys.argv[1]
 if which == 'sunil':
     A = 'abcde'; R = load(sys.argv[2]); terms = []; target = (8, 29, 1); need(len(R) == 28 and all(len(p) == 9 for p in R), 'expected 28 profiles of 9 voters')
-    for i, p in enumerate(R):
-        for j, q in enumerate(R):
-            diff = [k for k in range(9) if p[k] != q[k]]
-            if len(diff) == 1 and p[diff[0]] == '-': terms.append((i, j, diff[0]))
-    lengths = '4123322332313323244234142314'
-    need(len(terms) == len(lengths) == 28, 'expected 28 additions')
-    edges = [(i, j, v, int(k), 2 if (i, j) == (19, 21) else 1) for (i, j, v), k in zip(sorted(terms), lengths)]
     double = {19}
 else:
-    A = 'abcdef'; R = load(sys.argv[2]); edges = []; double = set(); target = (6, 21, 1); need(len(R) == 22 and all(len(p) == 8 for p in R), 'expected 22 profiles of 8 voters')
-    for s, b, v, k, pre in load(os.path.join(data, 'eckersley_additions.tsv')):
-        s, b, v, k = int(s) - 1, int(b) - 1, int(v) - 1, int(k)
-        need(R[b][v][:k] == pre, 'a listed prefix does not match its ballot')
-        edges.append((s, b, v, k, 1))
-    need(len(edges) == 21, 'expected 21 additions')
+    A = 'abcdef'; R = load(sys.argv[2]); double = set(); target = (6, 21, 1)
+    need(len(R) == 22 and all(len(p) == 8 for p in R), 'expected 22 profiles of 8 voters')
+edges = []
+for s,b,v,k,pre in load(os.path.join(data,which+'_additions.tsv')):
+    s,b,v,k = int(s)-1,int(b)-1,int(v)-1,int(k)
+    need(0 <= s < len(R) and 0 <= b < len(R) and 0 <= v < len(R[0]) and 1 <= k < len(A), 'invalid edge index or prefix length')
+    need(R[b][v][:k] == pre and len(pre)==k, 'a listed prefix does not match its ballot')
+    edges.append((s,b,v,k,2 if which=='sunil' and (s,b)==(19,21) else 1))
+need(len(set(edges))==len(edges)==(28 if which=='sunil' else 21),'wrong edge count or repeated edge')
 for p in R: need(all(x == '-' or sorted(x) == sorted(A) for x in p) and any(x != '-' for x in p), 'a profile is empty or has an invalid ballot')
 h = [dict.fromkeys(A, 0) for _ in R]; D = N = 0
 for s, b, v, k, mult in edges:

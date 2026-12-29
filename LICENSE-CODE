@@ -10,6 +10,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 This license covers the programs, the scripts, the Lean files and data/rule_n8.txt.xz. The paper has its own license, see LICENSE-MANUSCRIPT.
 
-Third-party material: third_party/verify_rule.py, data/sunil_labelled_9.tsv and the model definitions in lean/NoShow8.lean
+Third-party material: third_party/NoShow9.lean, third_party/verify_rule.py, data/sunil_labelled_9.tsv and the model definitions in lean/NoShow8.lean
 derive from Jesse Sunil's repository and are covered by third_party/LICENSE-sunil.
 The three data/eckersley_*.tsv files transcribe tables from H. Eckersley, doi:10.5281/zenodo.25571469 (CC BY 4.0).

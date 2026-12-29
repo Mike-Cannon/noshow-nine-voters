@@ -4,7 +4,11 @@
 // (all tied Borda winners) without that voter. The second check shows that some alternative is always acceptable, and that a
 // strict Condorcet winner always is. The condition is symmetric, so one ballot is fixed and the other three are unordered.
 // "control" as argument takes the worst Borda score instead of the best; the check must then fail.
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <cstdio>
+#include <string>
+#include <vector>
+int first_bit(int s){int i=0;while(i<6 && !(s&(1<<i)))++i;return i;}
 using namespace std; typedef unsigned char u8; typedef long long ll;
 int pos_[720][6]; bool control=false; vector<u8> T;
 int cw(const int*v,int n){for(int x=0;x<6;x++){bool ok=true;for(int y=0;y<6&&ok;y++)if(y!=x){int s=0;for(int i=0;i<n;i++)s+=pos_[v[i]][x]<pos_[v[i]][y];ok=2*s>n;}if(ok)return x;}return -1;}
@@ -17,8 +21,8 @@ int main(int argc,char**argv){control=argc>1&&string(argv[1])=="control";int p[6
  // steps 1->2 and 2->3 with the fixed tie-break (lowest index)
  ll bad=0,st=0;
  #pragma omp parallel for reduction(+:bad,st)
- for(int a=0;a<720;a++)for(int b=0;b<720;b++){int v[2]={a,b};int w2=__builtin_ctz(tied(v,2));int w1=__builtin_ctz(tied(&a,1));st++;if(pos_[b][w2]>pos_[b][w1])bad++;
-  for(int c=0;c<720;c++){int w3=__builtin_ctz(T[(a*720LL+b)*720+c]);st++;if(pos_[c][w3]>pos_[c][w2])bad++;}}
+ for(int a=0;a<720;a++)for(int b=0;b<720;b++){int v[2]={a,b};int w2=first_bit(tied(v,2));int w1=first_bit(tied(&a,1));st++;if(pos_[b][w2]>pos_[b][w1])bad++;
+  for(int c=0;c<720;c++){int w3=first_bit(T[(a*720LL+b)*720+c]);st++;if(pos_[c][w3]>pos_[c][w2])bad++;}}
  printf("steps up to three voters %lld violations %lld\n",st,bad);
  ll n=0,empty=0,con=0,cwbad=0;
  #pragma omp parallel for reduction(+:n,empty,con,cwbad) schedule(dynamic)

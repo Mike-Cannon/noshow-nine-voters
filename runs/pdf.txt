@@ -1,0 +1,6 @@
+minima [1, 1, 1, 1, 1, 0, -1, 0, 0, -1, -1, -1, 1, 0, -2, 0, -2, -1, 1, 0, 0, -1, -2, 1, -1, 1, -1, -2] sum -7
+8 delta + 29 epsilon >= 1. Deterministic special case impossible.
+singleton incompatible edge 2 12
+all sets incompatible edge 2 12
+PASS
+PDF agrees with TeX on all 28 profiles, winners, and 28 voter additions.

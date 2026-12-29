@@ -1,6 +1,6 @@
 # Adapted from lower_bound/verify_rule.py in github.com/jessesuniljs1-collab/noshow-five-alternatives (MIT, see LICENSE-sunil).
 # Changes: 32-bit integers widened to 64-bit; n = 7 and 8 allowed.
-"""Independent deterministic verifier. Run through run.ps1 for resource limits."""
+"""Independent deterministic verifier. Run via run_checks.sh. Includes explicit validation under python -O."""
 import argparse
 import hashlib
 import itertools
@@ -22,7 +22,7 @@ def digits(ids, base):
     for t in range(10):
         d[:, t] = left % base
         left //= base
-    assert not left.any()
+    if not (not left.any()): raise ValueError("invalid rule or noncanonical encoding")
     return d
 
 
@@ -68,7 +68,7 @@ def expand(keys, margins, choices, k):
             raw_id += d
             raw_key *= 21
             raw_key += 2 * d - k + 10
-        assert np.all(keys <= raw_key), "table contains a noncanonical key"
+        if not (np.all(keys <= raw_key)): raise ValueError("invalid rule or noncanonical encoding")
         winners[raw_id] = POS[p, choices]  # s inverse, smallest p writes last
     return winners
 
@@ -122,10 +122,12 @@ def main(n):
     print(f"n={n} sha256={hashlib.sha256(path.read_bytes()).hexdigest()}")
     with np.load(path, allow_pickle=False) as data:
         keys, choices = data["states"], data["g"]
-    assert keys.dtype == np.int64 and choices.dtype == np.int8
-    assert keys.ndim == 1 and keys.shape == choices.shape and (keys >= 0).all()
-    assert (keys[1:] > keys[:-1]).all() and ((0 <= choices) & (choices < 5)).all()
+    if not (keys.dtype == np.int64 and choices.dtype == np.int8): raise ValueError("invalid rule or noncanonical encoding")
+    if not (keys.ndim == 1 and keys.shape == choices.shape and (keys >= 0).all()): raise ValueError("invalid rule or noncanonical encoding")
+    if not ((keys[1:] > keys[:-1]).all() and ((0 <= choices) & (choices < 5)).all()): raise ValueError("invalid rule or noncanonical encoding")
     margins = digits(keys, 21) - 10
+    if not len(keys) or np.any(abs(margins)>n) or np.any((margins-margins[:, :1])%2):
+        raise ValueError("empty rule, inconsistent parity or out-of-range margin")
     print(f"rows={len(keys)}")
     parents = np.array([0], dtype=np.int64)
     old_outcomes = None

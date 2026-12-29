@@ -14,3 +14,7 @@ root = "Main"
 
 [[lean_lib]]
 name = "NoShow8Final"
+
+[[lean_exe]]
+name = "controls"
+root = "Controls"

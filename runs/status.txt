@@ -1,0 +1,7 @@
+JobID JobName State ExitCode Elapsed
+2571 final-independent COMPLETED 0:0 00:02:11
+2572 final-search COMPLETED 0:0 00:01:43
+2573 final-checks COMPLETED 0:0 00:07:25
+2574 final-lean COMPLETED 0:0 00:04:52
+
+Slurm job states, 29 December 2026. final-lean ran run_lean.sh damaged, run_boundary.sh and run_controls.sh in that order.
